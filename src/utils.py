@@ -1,13 +1,13 @@
-from dotenv import load_dotenv
-from sqlalchemy import create_engine
-import pandas as pd
+from pickle import load
 
-# load the .env file variables
-load_dotenv()
+def load_model(path):
+    model = load(open(path, "rb"))
+    return model
 
-
-def db_connect():
-    import os
-    engine = create_engine(os.getenv('DATABASE_URL'))
-    engine.connect()
-    return engine
+def make_forecast(model, steps):
+    forecast = model.forecast(steps)
+    
+    dates = forecast.index.strftime("%Y-%m-%d").tolist()
+    values = [round(v, 2) for v in forecast.values.tolist()]
+    
+    return list(zip(dates, values))
